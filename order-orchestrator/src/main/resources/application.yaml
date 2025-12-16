@@ -1,0 +1,36 @@
+server:
+  port: 8080 # The main port for the orchestrator
+
+spring:
+  application:
+    name: order-orchestrator
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      # The unique group ID for the orchestrator listeners
+      group-id: orchestrator-group
+    producer:
+      # Best practice: explicitly define serializers for sending commands
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+  # --- H2 Database Configuration for Saga State ---
+  h2:
+    console:
+      enabled: true
+
+  datasource:
+    # A unique database name just for the orchestrator's saga state
+    url: jdbc:h2:mem:sagastatedb
+    driverClassName: org.h2.Driver
+    username: sa
+    password: "" # No password for in-memory H2
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    # 'update' is fine for development
+    hibernate:
+      ddl-auto: update
+    # Optional: uncomment this to see the SQL queries in your logs
+    # show-sql: true

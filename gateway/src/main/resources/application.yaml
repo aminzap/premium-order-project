@@ -1,0 +1,116 @@
+server:
+  port: 9000
+
+spring:
+  application:
+    name: gateway
+
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          # This tells the gateway to use Eureka to find services
+          enabled: true
+
+      routes:
+        # Route to the 'order-service'
+        - id: order-service-route
+          # "lb:" means "load balanced" (use Eureka)
+          # "order-service" is the spring.application.name of that service
+          uri: lb://order-service
+          predicates:
+            # Match ANY request starting with /api/order-service/
+            - Path=/api/v1/order-service/**
+          filters:
+            # Rewrite it to strip the prefix
+            # Example 1: /api/order-service/order/123 -> /orders/123
+            # Example 2: /api/order-service/order-history/123 -> /order-history/123
+            - RewritePath=/api/v1/order-service/(?<segment>.*), /${segment}
+
+        # Route to the 'payment-service' API
+        - id: payment-service-route
+          uri: lb://payment-service
+          predicates:
+            - Path=/api/v1/payment-service/**
+          filters:
+            - RewritePath=/api/v1/payment-service/(?<segment>.*), /${segment}
+
+        # Route to the 'inventory-service' API
+        - id: inventory-service-route
+          uri: lb://inventory-service
+          predicates:
+            - Path=/api/v1/inventory-service/**
+          filters:
+            - RewritePath=/api/v1/inventory-service/(?<segment>.*), /${segment}
+
+        - id: customer-service-route
+          uri: lb://customer-service
+          predicates:
+            - Path=/api/v1/customer-service/**
+          filters:
+            - RewritePath=/api/v1/customer-service/(?<segment>.*), /${segment}
+
+        - id: provisioning-service-route
+          uri: lb://provisioning-service
+          predicates:
+            - Path=/api/v1/provisioning-service/**
+          filters:
+            - RewritePath=/api/v1/provisioning-service/(?<segment>.*), /${segment}
+
+        - id: order-service-api-docs
+          # Route directly to the order-service
+          uri: lb://order-service
+          predicates:
+            # Match only the docs for this specific service
+            - Path=/v3/api-docs/order-service
+          filters:
+            - RewritePath=/v3/api-docs/order-service, /v3/api-docs
+
+        - id: payment-service-api-docs
+          uri: lb://payment-service
+          predicates:
+            - Path=/v3/api-docs/payment-service
+          filters:
+            - RewritePath=/v3/api-docs/payment-service, /v3/api-docs
+
+        - id: inventory-service-api-docs
+          uri: lb://inventory-service
+          predicates:
+            - Path=/v3/api-docs/inventory-service
+          filters:
+            - RewritePath=/v3/api-docs/inventory-service, /v3/api-docs
+
+        - id: customer-service-api-docs
+          uri: lb://customer-service
+          predicates:
+            - Path=/v3/api-docs/customer-service
+          filters:
+            - RewritePath=/v3/api-docs/customer-service, /v3/api-docs
+
+        - id: provisioning-service-api-docs
+          uri: lb://provisioning-service
+          predicates:
+            - Path=/v3/api-docs/provisioning-service
+          filters:
+            - RewritePath=/v3/api-docs/provisioning-service, /v3/api-docs
+
+eureka:
+  client:
+    # Tell this gateway where the Eureka server is
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+springdoc:
+  swagger-ui:
+    # This configures the gateway's main Swagger page
+    # to show a dropdown menu with all your services
+    urls:
+      - name: order-service
+        url: /v3/api-docs/order-service
+      - name: payment-service
+        url: /v3/api-docs/payment-service
+      - name: inventory-service
+        url: /v3/api-docs/inventory-service
+      - name: customer-service
+        url: /v3/api-docs/customer-service
+      - name: provisioning-service
+        url: /v3/api-docs/provisioning-service

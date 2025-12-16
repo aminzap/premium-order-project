@@ -1,0 +1,8 @@
+server:
+  port: 8761 # The default port for Eureka
+
+eureka:
+  client:
+    # It's the server, so it doesn't need to register with itself
+    register-with-eureka: false
+    fetch-registry: false
